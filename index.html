@@ -1,0 +1,79 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiniela El Cartel - Vota V1 vs V2</title><style>
+:root{--g:#16a34a;--b:#2563eb;--bg:#0b132b;--card:#121a35;--ink:#e8edf7;--mut:#9fb0d0;--line:#1e294d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{position:sticky;top:0;background:rgba(11,19,43,.95);backdrop-filter:blur(6px);padding:12px 16px;border-bottom:1px solid var(--line);z-index:10}
+h1{font-size:18px;margin:0 0 2px}.sub{color:var(--mut);font-size:13px;margin:0}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+.name,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #2a3a66;background:#0e1733;color:var(--ink);font-size:16px}
+.bar{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.prog{flex:1;color:var(--mut);font-size:13px}
+.qbtn{padding:8px 10px;border-radius:8px;border:1px solid #2a3a66;background:#0e1733;color:var(--ink);font-size:13px}
+.grp{margin:18px 0 6px;color:#bcd;font-weight:700;letter-spacing:.06em;font-size:13px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.match{font-weight:600;font-size:15px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:12px;border-radius:10px;border:2px solid #2a3a66;background:#0e1733;text-align:center;cursor:pointer;user-select:none}
+.opt .lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.opt .sc{font-size:22px;font-weight:800;margin-top:2px}
+.opt.v1.sel{border-color:var(--g);background:#0f2a1c}
+.opt.v2.sel{border-color:var(--b);background:#0f1d3a}
+.tag{display:inline-block;font-size:10px;color:var(--mut);margin-left:6px}
+.foot{position:sticky;bottom:0;background:rgba(11,19,43,.95);backdrop-filter:blur(6px);padding:12px 16px;border-top:1px solid var(--line)}
+.send{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-size:16px;font-weight:700}
+.ghost{width:100%;padding:10px;margin-top:8px;border:1px solid #2a3a66;border-radius:10px;background:transparent;color:var(--ink)}
+.ok{color:var(--g)} .win{color:var(--g);font-weight:800} .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><div class="wrap" style="padding:0"><h1>&#9917; Quiniela El Cartel - V1 vs V2</h1>
+<p class="sub">Para cada partido, elige el marcador que prefieres. Al final, envia tus respuestas por WhatsApp.</p></div></header>
+<div class="wrap">
+<input id="name" class="name" placeholder="Tu nombre (obligatorio)" autocomplete="name">
+<div class="bar"><div class="prog" id="prog"></div>
+<button class="qbtn" id="allv1">Todo V1</button><button class="qbtn" id="allv2">Todo V2</button></div>
+<div id="list"></div></div>
+<div class="foot"><button class="send" id="send">Enviar mis respuestas por WhatsApp</button>
+<button class="ghost" id="copy">Copiar respuestas (alternativa)</button>
+<div id="msg" class="sub" style="margin-top:8px"></div></div>
+<script>
+const DATA=[{"i": 0, "g": "A", "t1": "Mexico", "t2": "South Korea", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 1, "g": "A", "t1": "Mexico", "t2": "Czechia", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 2, "g": "A", "t1": "South Africa", "t2": "South Korea", "v1": "0-1", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 3, "g": "A", "t1": "South Africa", "t2": "Czechia", "v1": "0-1", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 4, "g": "B", "t1": "Canada", "t2": "Qatar", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 5, "g": "B", "t1": "Canada", "t2": "Switzerland", "v1": "1-1", "v2": "1-0", "tipo": "ABIERTO"}, {"i": 6, "g": "B", "t1": "Bosnia and Herzegovina", "t2": "Qatar", "v1": "1-0", "v2": "1-1", "tipo": "LEAN"}, {"i": 7, "g": "B", "t1": "Bosnia and Herzegovina", "t2": "Switzerland", "v1": "0-1", "v2": "1-1", "tipo": "LEAN"}, {"i": 8, "g": "C", "t1": "Brazil", "t2": "Haiti", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 9, "g": "C", "t1": "Brazil", "t2": "Scotland", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 10, "g": "C", "t1": "Morocco", "t2": "Haiti", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 11, "g": "C", "t1": "Morocco", "t2": "Scotland", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 12, "g": "D", "t1": "United States", "t2": "Australia", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 13, "g": "D", "t1": "United States", "t2": "Türkiye", "v1": "1-1", "v2": "1-0", "tipo": "ABIERTO"}, {"i": 14, "g": "D", "t1": "Paraguay", "t2": "Australia", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 15, "g": "D", "t1": "Paraguay", "t2": "Türkiye", "v1": "0-1", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 16, "g": "E", "t1": "Germany", "t2": "Curaçao", "v1": "3-0", "v2": "4-0", "tipo": "GOLEADA"}, {"i": 17, "g": "E", "t1": "Germany", "t2": "Ivory Coast", "v1": "2-0", "v2": "1-0", "tipo": "LEAN"}, {"i": 18, "g": "E", "t1": "Germany", "t2": "Ecuador", "v1": "1-0", "v2": "2-0", "tipo": "LEAN"}, {"i": 19, "g": "E", "t1": "Curaçao", "t2": "Ivory Coast", "v1": "0-2", "v2": "1-2", "tipo": "FUERTE"}, {"i": 20, "g": "E", "t1": "Curaçao", "t2": "Ecuador", "v1": "0-2", "v2": "0-3", "tipo": "GOLEADA"}, {"i": 21, "g": "E", "t1": "Ivory Coast", "t2": "Ecuador", "v1": "0-1", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 22, "g": "F", "t1": "Netherlands", "t2": "Japan", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 23, "g": "F", "t1": "Netherlands", "t2": "Sweden", "v1": "1-0", "v2": "2-1", "tipo": "LEAN"}, {"i": 24, "g": "F", "t1": "Netherlands", "t2": "Tunisia", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 25, "g": "F", "t1": "Japan", "t2": "Sweden", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 26, "g": "F", "t1": "Japan", "t2": "Tunisia", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 27, "g": "F", "t1": "Sweden", "t2": "Tunisia", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 28, "g": "G", "t1": "Belgium", "t2": "Egypt", "v1": "2-0", "v2": "1-0", "tipo": "LEAN"}, {"i": 29, "g": "G", "t1": "Belgium", "t2": "Iran", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 30, "g": "G", "t1": "Belgium", "t2": "New Zealand", "v1": "2-0", "v2": "3-0", "tipo": "GOLEADA"}, {"i": 31, "g": "G", "t1": "Egypt", "t2": "Iran", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 32, "g": "G", "t1": "Egypt", "t2": "New Zealand", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 33, "g": "G", "t1": "Iran", "t2": "New Zealand", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 34, "g": "H", "t1": "Spain", "t2": "Cape Verde", "v1": "3-0", "v2": "4-0", "tipo": "GOLEADA"}, {"i": 35, "g": "H", "t1": "Spain", "t2": "Saudi Arabia", "v1": "3-0", "v2": "4-0", "tipo": "GOLEADA"}, {"i": 36, "g": "H", "t1": "Spain", "t2": "Uruguay", "v1": "1-0", "v2": "2-0", "tipo": "LEAN"}, {"i": 37, "g": "H", "t1": "Cape Verde", "t2": "Saudi Arabia", "v1": "1-1", "v2": "1-0", "tipo": "ABIERTO"}, {"i": 38, "g": "H", "t1": "Cape Verde", "t2": "Uruguay", "v1": "0-2", "v2": "1-2", "tipo": "FUERTE"}, {"i": 39, "g": "H", "t1": "Saudi Arabia", "t2": "Uruguay", "v1": "0-1", "v2": "0-2", "tipo": "LEAN"}, {"i": 40, "g": "I", "t1": "France", "t2": "Senegal", "v1": "2-1", "v2": "1-0", "tipo": "LEAN"}, {"i": 41, "g": "I", "t1": "France", "t2": "Iraq", "v1": "3-0", "v2": "4-0", "tipo": "GOLEADA"}, {"i": 42, "g": "I", "t1": "France", "t2": "Norway", "v1": "2-1", "v2": "2-0", "tipo": "LEAN"}, {"i": 43, "g": "I", "t1": "Senegal", "t2": "Iraq", "v1": "1-0", "v2": "2-0", "tipo": "LEAN"}, {"i": 44, "g": "I", "t1": "Senegal", "t2": "Norway", "v1": "1-2", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 45, "g": "I", "t1": "Iraq", "t2": "Norway", "v1": "0-2", "v2": "1-2", "tipo": "FUERTE"}, {"i": 46, "g": "J", "t1": "Argentina", "t2": "Algeria", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 47, "g": "J", "t1": "Argentina", "t2": "Austria", "v1": "1-0", "v2": "2-0", "tipo": "LEAN"}, {"i": 48, "g": "J", "t1": "Argentina", "t2": "Jordan", "v1": "2-0", "v2": "3-0", "tipo": "GOLEADA"}, {"i": 49, "g": "J", "t1": "Algeria", "t2": "Austria", "v1": "0-1", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 50, "g": "J", "t1": "Algeria", "t2": "Jordan", "v1": "1-0", "v2": "0-0", "tipo": "LEAN"}, {"i": 51, "g": "J", "t1": "Austria", "t2": "Jordan", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 52, "g": "K", "t1": "Portugal", "t2": "DR Congo", "v1": "2-0", "v2": "3-0", "tipo": "GOLEADA"}, {"i": 53, "g": "K", "t1": "Portugal", "t2": "Uzbekistan", "v1": "2-0", "v2": "3-0", "tipo": "GOLEADA"}, {"i": 54, "g": "K", "t1": "Portugal", "t2": "Colombia", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 55, "g": "K", "t1": "DR Congo", "t2": "Uzbekistan", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 56, "g": "K", "t1": "DR Congo", "t2": "Colombia", "v1": "0-1", "v2": "0-2", "tipo": "LEAN"}, {"i": 57, "g": "K", "t1": "Uzbekistan", "t2": "Colombia", "v1": "0-2", "v2": "1-2", "tipo": "FUERTE"}, {"i": 58, "g": "L", "t1": "England", "t2": "Croatia", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 59, "g": "L", "t1": "England", "t2": "Ghana", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}, {"i": 60, "g": "L", "t1": "England", "t2": "Panama", "v1": "2-0", "v2": "3-0", "tipo": "GOLEADA"}, {"i": 61, "g": "L", "t1": "Croatia", "t2": "Ghana", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 62, "g": "L", "t1": "Croatia", "t2": "Panama", "v1": "1-0", "v2": "2-0", "tipo": "LEAN"}, {"i": 63, "g": "L", "t1": "Ghana", "t2": "Panama", "v1": "1-1", "v2": "1-0", "tipo": "REÑIDO"}, {"i": 64, "g": "A", "t1": "South Korea", "t2": "Czechia", "v1": "1-1", "v2": "1-0", "tipo": "REÑIDO"}, {"i": 65, "g": "B", "t1": "Canada", "t2": "Bosnia and Herzegovina", "v1": "1-0", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 66, "g": "D", "t1": "United States", "t2": "Paraguay", "v1": "1-0", "v2": "1-1", "tipo": "ABIERTO"}, {"i": 67, "g": "B", "t1": "Qatar", "t2": "Switzerland", "v1": "0-2", "v2": "1-2", "tipo": "FUERTE"}, {"i": 68, "g": "C", "t1": "Brazil", "t2": "Morocco", "v1": "1-0", "v2": "2-1", "tipo": "LEAN"}, {"i": 69, "g": "C", "t1": "Haiti", "t2": "Scotland", "v1": "0-1", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 70, "g": "D", "t1": "Australia", "t2": "Türkiye", "v1": "0-1", "v2": "1-1", "tipo": "REÑIDO"}, {"i": 71, "g": "A", "t1": "Mexico", "t2": "South Africa", "v1": "2-0", "v2": "2-1", "tipo": "FUERTE"}], N=72, KEY="cartel_votes_v1", NKEY="cartel_name";
+let votes={}; try{votes=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){votes={}}
+const nameEl=document.getElementById("name");
+nameEl.value=localStorage.getItem(NKEY)||"";
+nameEl.addEventListener("input",()=>localStorage.setItem(NKEY,nameEl.value.replace(/\|/g," ").trim()));
+const list=document.getElementById("list");
+const groups=[...new Set(DATA.map(m=>m.g))];
+for(const g of groups){
+  const h=document.createElement("div");h.className="grp";h.textContent="Grupo "+g;list.appendChild(h);
+  for(const m of DATA.filter(x=>x.g===g)){
+    const c=document.createElement("div");c.className="card";
+    c.innerHTML='<div class="match">'+m.t1+' vs '+m.t2+'<span class="tag">'+(m.tipo||"")+'</span></div>'+
+    '<div class="opts"><div class="opt v1" data-i="'+m.i+'" data-v="1"><div class="lbl">Version 1</div><div class="sc">'+m.v1+'</div></div>'+
+    '<div class="opt v2" data-i="'+m.i+'" data-v="2"><div class="lbl">Version 2</div><div class="sc">'+m.v2+'</div></div></div>';
+    list.appendChild(c);
+  }
+}
+function refresh(){
+  document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",votes[o.dataset.i]===o.dataset.v));
+  document.getElementById("prog").textContent="Elegidos: "+Object.keys(votes).length+" / "+N;
+}
+list.addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;
+  votes[o.dataset.i]=o.dataset.v;localStorage.setItem(KEY,JSON.stringify(votes));refresh();});
+document.getElementById("allv1").onclick=()=>{DATA.forEach(m=>votes[m.i]="1");save()};
+document.getElementById("allv2").onclick=()=>{DATA.forEach(m=>votes[m.i]="2");save()};
+function save(){localStorage.setItem(KEY,JSON.stringify(votes));refresh()}
+function code(){let s="";for(let i=0;i<N;i++)s+=(votes[i]||"0");
+  const name=(nameEl.value||"").replace(/\|/g," ").trim()||"SinNombre";return{name,s,code:"CV1|"+name+"|"+s}}
+document.getElementById("send").onclick=()=>{
+  const name=(nameEl.value||"").trim();if(!name){alert("Escribe tu nombre primero");nameEl.focus();return}
+  const done=Object.keys(votes).length;
+  if(done<N&&!confirm("Te faltan "+(N-done)+" partidos. Enviar igual?"))return;
+  const c=code();const t="Quiniela El Cartel - mis votos V1 vs V2\nNombre: "+c.name+"\nElegidos: "+done+"/"+N+"\nCodigo (no editar): "+c.code;
+  location.href="https://wa.me/?text="+encodeURIComponent(t);
+};
+document.getElementById("copy").onclick=async()=>{const c=code();const t="Quiniela El Cartel - votos de "+c.name+"\nCodigo: "+c.code;
+  try{await navigator.clipboard.writeText(t);document.getElementById("msg").innerHTML='<span class="ok">Copiado &#10003; pegalo en WhatsApp</span>'}
+  catch(e){prompt("Copia este texto:",t)}};
+refresh();
+</script></body></html>
